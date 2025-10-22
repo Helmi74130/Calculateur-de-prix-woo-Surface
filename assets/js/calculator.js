@@ -38,7 +38,8 @@
 				price: $('#calc_price'),
 				developed: $('#calc_developed'),
 				basePriceSqm: $('#calc_base_price_sqm'),
-				isInStock: $('#calc_is_in_stock'),
+				requiresSupplement: $('#calc_requires_supplement'),
+				isAvailable: $('#calc_is_available'),
 				productId: $('#calc_product_id')
 			};
 
@@ -86,12 +87,20 @@
 			if (this.$variationForm.length) {
 				// Écouter les changements de variation
 				this.$variationForm.on('found_variation', function(event, variation) {
-					// Mettre à jour le prix de base et le stock
+					// Mettre à jour le prix de base
 					self.$hiddenFields.basePriceSqm.val(variation.display_price);
 
-					// Vérifier le stock de la variation
-					var isInStock = variation.is_in_stock ? 1 : 0;
-					self.$hiddenFields.isInStock.val(isInStock);
+					// Vérifier si la variation est disponible (en stock ou backorders autorisés)
+					var isAvailable = variation.is_in_stock ? 1 : 0;
+					self.$hiddenFields.isAvailable.val(isAvailable);
+
+					// Déterminer si un supplément est requis
+					// Le supplément est requis si le produit est hors stock ET que les backorders ne sont pas autorisés
+					var requiresSupplement = 0;
+					if (!variation.is_in_stock && !variation.backorders_allowed) {
+						requiresSupplement = 1;
+					}
+					self.$hiddenFields.requiresSupplement.val(requiresSupplement);
 
 					// Recalculer
 					self.calculate();
@@ -148,7 +157,8 @@
 			// Récupérer les valeurs
 			var values = this.getValues();
 			var basePriceSqm = parseFloat(this.$hiddenFields.basePriceSqm.val()) || 0;
-			var isInStock = parseInt(this.$hiddenFields.isInStock.val()) || 0;
+			var requiresSupplement = parseInt(this.$hiddenFields.requiresSupplement.val()) || 0;
+			var isAvailable = parseInt(this.$hiddenFields.isAvailable.val()) || 0;
 
 			// Si le prix de base n'est pas défini, ne pas calculer
 			if (basePriceSqm <= 0) {
@@ -168,8 +178,9 @@
 			var hasSuplement = false;
 			var supplementInfo = '';
 
-			// Cas spécial : produit hors stock et surface < 4.5 m²
-			if (isInStock === 0 && surface < 4.5) {
+			// Cas spécial : produit hors stock (pas de backorders) et surface < 4.5 m²
+			// requiresSupplement = 1 signifie : hors stock ET backorders non autorisés
+			if (requiresSupplement === 1 && surface < 4.5) {
 				price = (basePriceSqm * 4.5) + 60;
 				hasSuplement = true;
 				supplementInfo = 'Supplément appliqué (produit hors stock et surface < 4.5 m²) : surface minimale facturée 4.5 m² + 60€';
