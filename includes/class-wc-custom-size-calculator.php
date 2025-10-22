@@ -132,11 +132,21 @@ class WC_Custom_Size_Calculator {
 			WC_CALC_VERSION
 		);
 
-		// Script JavaScript
+		// Script JavaScript principal
 		wp_enqueue_script(
 			'wc-custom-size-calculator',
 			WC_CALC_PLUGIN_URL . 'assets/js/calculator.js',
 			array( 'jquery' ),
+			WC_CALC_VERSION,
+			true
+		);
+
+		// Script pour corriger le problème d'alerte WooCommerce avec les backorders
+		// Doit être chargé APRÈS le script add-to-cart-variation de WooCommerce
+		wp_enqueue_script(
+			'wc-calculator-backorder-fix',
+			WC_CALC_PLUGIN_URL . 'assets/js/backorder-fix.js',
+			array( 'jquery', 'wc-add-to-cart-variation' ),
 			WC_CALC_VERSION,
 			true
 		);
