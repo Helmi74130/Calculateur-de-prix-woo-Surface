@@ -3,7 +3,7 @@
  * Plugin Name: WooCommerce Custom Size Price Calculator
  * Plugin URI: https://example.com
  * Description: Ajoute des champs de saisie personnalisés sur la fiche produit et recalcule dynamiquement le prix selon les mesures saisies par le client.
- * Version: 1.1.0
+ * Version: 1.2.0
  * Author: Your Name
  * Author URI: https://example.com
  * Text Domain: wc-custom-size-calculator
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Définir les constantes du plugin
-define( 'WC_CALC_VERSION', '1.1.0' );
+define( 'WC_CALC_VERSION', '1.2.0' );
 define( 'WC_CALC_PLUGIN_FILE', __FILE__ );
 define( 'WC_CALC_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WC_CALC_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

@@ -90,17 +90,26 @@
 					// Mettre à jour le prix de base
 					self.$hiddenFields.basePriceSqm.val(variation.display_price);
 
-					// Vérifier si la variation est disponible (en stock ou backorders autorisés)
-					var isAvailable = variation.is_in_stock ? 1 : 0;
-					self.$hiddenFields.isAvailable.val(isAvailable);
+					// Récupérer les données de backorders et disponibilité
+					// Utiliser les données ajoutées par le filtre WooCommerce
+					var backordersAllowed = variation.backorders_allowed || false;
+					var calcIsAvailable = variation.calc_is_available;
+					var requiresSupplement = variation.requires_supplement;
 
-					// Déterminer si un supplément est requis
-					// Le supplément est requis si le produit est hors stock ET que les backorders ne sont pas autorisés
-					var requiresSupplement = 0;
-					if (!variation.is_in_stock && !variation.backorders_allowed) {
-						requiresSupplement = 1;
+					// Si les données personnalisées ne sont pas disponibles, utiliser is_in_stock
+					if (typeof calcIsAvailable === 'undefined') {
+						// Vérifier si la variation est disponible (en stock OU backorders autorisés)
+						calcIsAvailable = variation.is_in_stock || backordersAllowed;
 					}
-					self.$hiddenFields.requiresSupplement.val(requiresSupplement);
+
+					// Si requires_supplement n'est pas défini, le calculer
+					if (typeof requiresSupplement === 'undefined') {
+						// Le supplément est requis si le produit est hors stock ET que les backorders ne sont pas autorisés
+						requiresSupplement = !variation.is_in_stock && !backordersAllowed;
+					}
+
+					self.$hiddenFields.isAvailable.val(calcIsAvailable ? 1 : 0);
+					self.$hiddenFields.requiresSupplement.val(requiresSupplement ? 1 : 0);
 
 					// Recalculer
 					self.calculate();

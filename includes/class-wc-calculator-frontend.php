@@ -120,9 +120,17 @@ class WC_Calculator_Frontend {
 			</div>
 
 			<?php if ( $backorders_allowed ) : ?>
-				<div class="calculator-notice" style="margin-top: 10px; padding: 10px; background: #d1ecf1; border: 1px solid #bee5eb; border-radius: 4px;">
+				<div class="calculator-notice calculator-backorder-notice" style="margin-top: 10px; padding: 10px; background: #d1ecf1; border: 1px solid #bee5eb; border-radius: 4px;">
 					<p style="margin: 0; font-size: 13px; color: #0c5460;">
-						<?php esc_html_e( 'ℹ️ Les commandes en arriéré sont autorisées pour ce produit. Vous pouvez commander même si le stock est à 0.', 'wc-custom-size-calculator' ); ?>
+						<strong>ℹ️ Commande en arriéré disponible :</strong> Ce produit accepte les commandes même si le stock est temporairement à zéro. Votre commande sera traitée dès réapprovisionnement.
+					</p>
+				</div>
+			<?php endif; ?>
+
+			<?php if ( ! $is_available && ! $backorders_allowed ) : ?>
+				<div class="calculator-notice calculator-outofstock-notice" style="margin-top: 10px; padding: 10px; background: #f8d7da; border: 1px solid #f5c6cb; border-radius: 4px;">
+					<p style="margin: 0; font-size: 13px; color: #721c24;">
+						<strong>⚠️ Produit hors stock :</strong> Un supplément sera appliqué pour les surfaces inférieures à 4.5 m².
 					</p>
 				</div>
 			<?php endif; ?>

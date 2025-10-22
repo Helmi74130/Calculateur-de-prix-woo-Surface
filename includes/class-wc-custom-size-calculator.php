@@ -80,6 +80,16 @@ class WC_Custom_Size_Calculator {
 
 		// Charger la textdomain pour les traductions
 		add_action( 'init', array( $this, 'load_textdomain' ) );
+
+		// Gérer les backorders - Forcer le produit à être "in stock" si backorders autorisés
+		add_filter( 'woocommerce_product_is_in_stock', array( $this, 'force_in_stock_with_backorders' ), 10, 2 );
+
+		// Empêcher WooCommerce de marquer automatiquement le produit comme "out of stock"
+		add_filter( 'woocommerce_product_get_stock_status', array( $this, 'override_stock_status_for_backorders' ), 10, 2 );
+		add_filter( 'woocommerce_product_variation_get_stock_status', array( $this, 'override_stock_status_for_backorders' ), 10, 2 );
+
+		// Ajouter les données de backorders aux variations WooCommerce
+		add_filter( 'woocommerce_available_variation', array( $this, 'add_backorders_to_variation_data' ), 10, 3 );
 	}
 
 	/**
@@ -219,5 +229,63 @@ class WC_Custom_Size_Calculator {
 		// Si le stock est géré, vérifier la quantité
 		$stock_quantity = $product->get_stock_quantity();
 		return $stock_quantity <= 0;
+	}
+
+	/**
+	 * Force le produit à être "in stock" si les backorders sont autorisés
+	 * Cela corrige le problème où WooCommerce marque le produit comme "out of stock"
+	 * même quand les backorders sont activés.
+	 *
+	 * @param bool       $is_in_stock Statut actuel du stock.
+	 * @param WC_Product $product Le produit.
+	 * @return bool
+	 */
+	public function force_in_stock_with_backorders( $is_in_stock, $product ) {
+		// Si les backorders sont autorisés, forcer le produit à être "in stock"
+		if ( $product && $product->backorders_allowed() ) {
+			return true;
+		}
+
+		return $is_in_stock;
+	}
+
+	/**
+	 * Override le stock_status pour forcer "instock" quand les backorders sont autorisés
+	 * Selon la doc WooCommerce : quand backorders est activé, le stock_status doit rester "instock"
+	 * même si la quantité est 0 ou négative.
+	 *
+	 * @param string     $stock_status Statut du stock actuel.
+	 * @param WC_Product $product Le produit.
+	 * @return string
+	 */
+	public function override_stock_status_for_backorders( $stock_status, $product ) {
+		// Vérifier si le produit gère le stock et autorise les backorders
+		if ( $product && $product->managing_stock() && $product->backorders_allowed() ) {
+			// Si les backorders sont autorisés, forcer le statut à "instock"
+			// Ceci est conforme au comportement documenté de WooCommerce
+			return 'instock';
+		}
+
+		return $stock_status;
+	}
+
+	/**
+	 * Ajoute les données de backorders aux variations pour le JavaScript
+	 * Cela permet au frontend de savoir si les backorders sont autorisés pour cette variation.
+	 *
+	 * @param array                 $data Données de la variation.
+	 * @param WC_Product            $product Produit parent.
+	 * @param WC_Product_Variation  $variation Variation.
+	 * @return array
+	 */
+	public function add_backorders_to_variation_data( $data, $product, $variation ) {
+		// Ajouter le statut des backorders
+		$data['backorders_allowed'] = $variation->backorders_allowed();
+
+		// Ajouter aussi les données utilisées par notre plugin
+		$data['requires_supplement'] = self::requires_supplement( $variation );
+		$data['calc_is_available'] = self::is_product_available( $variation );
+
+		return $data;
 	}
 }
