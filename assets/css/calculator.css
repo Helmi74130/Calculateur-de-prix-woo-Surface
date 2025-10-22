@@ -1,0 +1,266 @@
+/**
+ * WooCommerce Custom Size Price Calculator
+ * Styles pour le calculateur de prix
+ */
+
+/* Conteneur principal du calculateur */
+.wc-custom-size-calculator {
+	background: #f9f9f9;
+	border: 1px solid #e0e0e0;
+	border-radius: 5px;
+	padding: 20px;
+	margin-bottom: 20px;
+}
+
+.wc-custom-size-calculator h3 {
+	margin-top: 0;
+	margin-bottom: 15px;
+	font-size: 16px;
+	font-weight: 600;
+	color: #333;
+}
+
+/* Conteneur des champs */
+.calculator-fields {
+	margin-bottom: 20px;
+}
+
+.calculator-row {
+	display: flex;
+	gap: 15px;
+	margin-bottom: 15px;
+	flex-wrap: wrap;
+}
+
+.calculator-field {
+	flex: 1;
+	min-width: 150px;
+}
+
+.calculator-field label {
+	display: block;
+	margin-bottom: 5px;
+	font-weight: 500;
+	font-size: 14px;
+	color: #555;
+}
+
+.calculator-field input[type="number"] {
+	width: 100%;
+	padding: 10px;
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	font-size: 14px;
+	transition: border-color 0.3s;
+}
+
+.calculator-field input[type="number"]:focus {
+	outline: none;
+	border-color: #0073aa;
+	box-shadow: 0 0 0 1px #0073aa;
+}
+
+.calculator-field input[type="number"]:invalid {
+	border-color: #dc3232;
+}
+
+/* Résultats du calcul */
+.calculator-results {
+	background: #fff;
+	border: 2px solid #0073aa;
+	border-radius: 5px;
+	padding: 15px;
+	margin-top: 15px;
+}
+
+.result-row {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 8px 0;
+	border-bottom: 1px solid #f0f0f0;
+	font-size: 14px;
+}
+
+.result-row:last-child {
+	border-bottom: none;
+}
+
+.result-row strong {
+	color: #333;
+	font-weight: 600;
+}
+
+.result-row span {
+	color: #555;
+	font-weight: 500;
+}
+
+/* Prix estimé (mise en évidence) */
+.result-price {
+	background: #e8f5e9;
+	margin: 10px -15px 0;
+	padding: 12px 15px;
+	border-radius: 0 0 3px 3px;
+}
+
+.result-price strong {
+	font-size: 16px;
+	color: #2e7d32;
+}
+
+.result-price span {
+	font-size: 18px;
+	font-weight: 700;
+	color: #1b5e20;
+}
+
+/* Informations supplémentaires */
+.result-info {
+	background: #fff3cd;
+	border: 1px solid #ffc107;
+	border-radius: 3px;
+	padding: 10px;
+	margin-top: 10px;
+}
+
+.result-info .info-message {
+	margin: 0;
+	font-size: 13px;
+	color: #856404;
+	line-height: 1.5;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+	.calculator-row {
+		flex-direction: column;
+		gap: 10px;
+	}
+
+	.calculator-field {
+		min-width: 100%;
+	}
+
+	.result-row {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 5px;
+	}
+}
+
+/* Animation d'apparition */
+@keyframes fadeIn {
+	from {
+		opacity: 0;
+		transform: translateY(-10px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+.calculator-results {
+	animation: fadeIn 0.3s ease-in-out;
+}
+
+/* Messages d'erreur WooCommerce */
+.woocommerce-error,
+.woocommerce-message,
+.woocommerce-info {
+	list-style: none !important;
+}
+
+/* Amélioration de l'apparence du bouton "Ajouter au panier" */
+.single_add_to_cart_button:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+/* Style pour les produits variables */
+.variations_form .wc-custom-size-calculator {
+	margin-top: 20px;
+}
+
+/* Ajustements pour différents thèmes */
+.product .wc-custom-size-calculator {
+	clear: both;
+}
+
+/* Icônes (optionnel - utilise les icônes Unicode) */
+.result-row strong::before {
+	content: '▪ ';
+	color: #0073aa;
+	margin-right: 5px;
+}
+
+.result-price strong::before {
+	content: '💰 ';
+	margin-right: 5px;
+}
+
+.result-info .info-message::before {
+	content: 'ℹ️ ';
+	margin-right: 5px;
+}
+
+/* Champs requis */
+.calculator-field input[required] {
+	position: relative;
+}
+
+.calculator-field label::after {
+	content: ' *';
+	color: #dc3232;
+	font-weight: bold;
+}
+
+/* Amélioration de l'accessibilité */
+.calculator-field input:focus {
+	outline: 2px solid #0073aa;
+	outline-offset: 2px;
+}
+
+/* Support du mode sombre (optionnel) */
+@media (prefers-color-scheme: dark) {
+	.wc-custom-size-calculator {
+		background: #2c2c2c;
+		border-color: #444;
+	}
+
+	.wc-custom-size-calculator h3,
+	.calculator-field label,
+	.result-row strong,
+	.result-row span {
+		color: #e0e0e0;
+	}
+
+	.calculator-field input[type="number"] {
+		background: #333;
+		border-color: #555;
+		color: #e0e0e0;
+	}
+
+	.calculator-results {
+		background: #2c2c2c;
+		border-color: #4a90e2;
+	}
+
+	.result-row {
+		border-bottom-color: #444;
+	}
+
+	.result-price {
+		background: #1e3a1e;
+	}
+
+	.result-info {
+		background: #3d3419;
+		border-color: #9d7e23;
+	}
+
+	.result-info .info-message {
+		color: #ffd966;
+	}
+}
